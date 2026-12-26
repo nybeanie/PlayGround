@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Monopoly — City Edition</title>
+<style>
+:root{--ink:#172234;--paper:#f8f5e8;--red:#d94b43;--blue:#3d73b9;--green:#4c9b68;--yellow:#e5b94a;--cream:#ebe4c9}
+*{box-sizing:border-box} body{margin:0;background:#d9d7ce;color:var(--ink);font-family:Inter,Arial,sans-serif;overflow:hidden}button{font:inherit}
+.app{height:100vh;display:grid;grid-template-columns:minmax(360px,1fr) 320px;background:var(--paper)}
+.game{height:100vh;display:grid;place-items:center;padding:12px}.board-wrap{width:min(calc(100vh - 24px),calc(100vw - 344px));aspect-ratio:1;position:relative}.board{width:100%;height:100%;display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);border:5px solid var(--ink);background:#cdddbf;box-shadow:0 12px 35px #28354c35}
+.center{grid-area:2/2/11/11;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 50%,#e8eddc,#c6d9bc)}
+.center:before{content:"";position:absolute;width:75%;height:75%;border:2px solid #aab99e;border-radius:50%;opacity:.5}.logo{position:relative;z-index:2;color:#c84b43;font-family:Georgia,serif;font-weight:900;font-size:clamp(30px,6.4vh,72px);transform:rotate(-12deg);text-shadow:2px 3px #fff,4px 5px #7f9c83}.logo small{display:block;text-align:center;font-family:Arial;font-size:.22em;letter-spacing:.35em;color:#66775e;text-shadow:none;margin-top:-4px}
+.square{position:relative;background:#faf8ed;border:1px solid #6d786d;text-align:center;font-size:clamp(6px,.72vw,10px);font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;padding:2px}.square .color{width:100%;height:16%;position:absolute;top:0;left:0;border-bottom:1px solid #6d786d}.square .icon{font-size:clamp(12px,1.7vw,22px);height:45%;display:flex;align-items:center}.square .name{line-height:1.05;z-index:2}.square.corner{font-size:clamp(7px,.9vw,12px);justify-content:center}.square.corner .icon{height:auto;font-size:clamp(18px,2.4vw,32px)}
+.bottom{grid-row:11}.bottom.corner-go{grid-column:11}.bottom{grid-column:auto}.left{grid-column:1}.top{grid-row:1}.right{grid-column:11}
+.piece{position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid white;box-shadow:0 2px 4px #0008;z-index:10;transition:.35s}.piece.p0{background:#df4a43}.piece.p1{background:#3f73b8}.piece.p2{background:#45a467}.piece.p3{background:#edb93f}
+.piece-map{position:absolute;inset:3px}
+.owner-mark{position:absolute;bottom:1px;right:1px;width:7px;height:7px;border:1px solid white;border-radius:50%}
+.sidebar{border-left:2px solid #25364a;background:#f5f1df;padding:18px;display:flex;flex-direction:column;gap:12px;height:100vh;overflow:hidden}.turn-card{background:white;border:1px solid #d7d1ba;border-radius:10px;padding:12px;box-shadow:0 4px 14px #28354c12}.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#7b806f;font-weight:800}.turn-name{font-size:21px;font-weight:900;margin-top:3px}.players{display:grid;gap:6px}.player-row{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:8px;background:#fff;border:1px solid #ddd5b9;border-radius:8px;padding:8px;font-size:13px}.dot{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #aaa}.player-row.active{border-color:#6d8063;background:#edf3e7}.money{font-weight:900}.dice-area{display:flex;gap:8px;align-items:center}.dice{width:50px;height:50px;background:white;border:2px solid #26364a;border-radius:9px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px}.pip{width:7px;height:7px;border-radius:50%;background:#26364a;place-self:center}.dice.rolling{animation:roll .18s 5}@keyframes roll{50%{transform:rotate(14deg) scale(.9)}}
+.action{border:0;border-radius:8px;background:#26364a;color:white;height:44px;font-weight:900;cursor:pointer}.action:hover{filter:brightness(1.12)}.action:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#fff;color:#26364a;border:1px solid #26364a}.log{min-height:72px;flex:1;overflow:auto;background:#fff;border:1px solid #ddd5b9;border-radius:8px;padding:8px;font-size:12px;line-height:1.5}.log div{border-bottom:1px solid #eee;padding:3px 0}.modal-backdrop{position:fixed;inset:0;background:#17223488;display:none;align-items:center;justify-content:center;z-index:100}.modal-backdrop.show{display:flex}.modal{width:min(420px,calc(100vw - 32px));background:#fffdf3;border:2px solid #26364a;border-radius:14px;padding:20px;box-shadow:0 20px 60px #0005}.modal h2{margin:0 0 8px}.modal p{line-height:1.45}.modal-actions{display:flex;gap:8px;margin-top:16px}.modal-actions button{flex:1;height:42px;border-radius:7px;border:1px solid #26364a;font-weight:800}.buy{background:#26364a;color:white}.pass{background:white}.buy-grid{display:flex;gap:6px;flex-wrap:wrap}.prop-btn{border:1px solid #bbb;border-radius:7px;background:white;padding:8px;cursor:pointer}.prop-btn.owned{background:#edf3e7}.house-badge{position:absolute;top:-1px;width:5px;height:5px;border-radius:50%;background:#e24b43}
+@media(max-width:760px){body{overflow:auto}.app{height:auto;min-height:100vh;grid-template-columns:1fr}.game{height:auto;min-height:58vh;padding:5px}.board-wrap{width:min(96vw,58vh);}.sidebar{height:auto;border-left:0;border-top:2px solid #26364a;padding:10px;display:grid;grid-template-columns:1fr 1fr}.turn-card{grid-column:1}.players{grid-column:2;grid-row:1}.dice-area,.action,.secondary,.log{grid-column:span 1}.log{max-height:90px}.logo{font-size:clamp(22px,9vw,48px)}}
+</style></head>
+<body><div class="app"><main class="game"><div class="board-wrap"><div class="board" id="board"><div class="center"><div class="logo">MONOPOLY<small>CITY EDITION</small></div></div></div></div></main>
+<aside class="sidebar"><div class="turn-card"><div class="eyebrow">Current turn</div><div class="turn-name" id="turnName">Red's Turn</div></div><div class="players" id="players"></div><div class="dice-area"><div class="dice" id="dice1"></div><div class="dice" id="dice2"></div></div><button class="action" id="rollBtn">ROLL DICE</button><button class="action secondary" id="manageBtn">MANAGE PROPERTY</button><div class="log" id="log"></div></aside></div>
+<div class="modal-backdrop" id="modal"><div class="modal" id="modalBox"></div></div>
+<script>
+const colors={brown:'#8b5a3c',lightblue:'#74b9d1',pink:'#cf74a8',orange:'#e28b43',red:'#d94b43',yellow:'#e5b94a',green:'#4c9b68',blue:'#3d73b9'};
+const board=[
+ {name:'GO',type:'go',icon:'➜'},
+ {name:'Pale Lane',type:'property',color:'brown',price:60,rent:2},
+ {name:'Community Chest',type:'chest',icon:'▦'},
+ {name:'Brick Row',type:'property',color:'brown',price:60,rent:4},
+ {name:'Income Tax',type:'tax',icon:'$',price:200},
+ {name:'Railway West',type:'rail',icon:'🚂',price:200,rent:25},
+ {name:'Golden Ave',type:'property',color:'lightblue',price:100,rent:6},
+ {name:'Chance',type:'chance',icon:'?'},
+ {name:'Lake Street',type:'property',color:'lightblue',price:100,rent:6},
+ {name:'Maple Road',type:'property',color:'lightblue',price:120,rent:8},
+ {name:'Just Visiting',type:'corner',icon:'👁'},
+ {name:'Ruby Plaza',type:'property',color:'pink',price:140,rent:10},
+ {name:'Electric Co.',type:'utility',icon:'⚡',price:150,rent:10},
+ {name:'Rose Terrace',type:'property',color:'pink',price:140,rent:10},
+ {name:'Cherry Hill',type:'property',color:'pink',price:160,rent:12},
+ {name:'Railway North',type:'rail',icon:'🚂',price:200,rent:25},
+ {name:'Orange Walk',type:'property',color:'orange',price:180,rent:14},
+ {name:'Community Chest',type:'chest',icon:'▦'},
+ {name:'Amber Court',type:'property',color:'orange',price:180,rent:14},
+ {name:'Sunset Blvd',type:'property',color:'orange',price:200,rent:16},
+ {name:'Free Parking',type:'corner',icon:'P'},
+ {name:'Redwood Square',type:'property',color:'red',price:220,rent:18},
+ {name:'Chance',type:'chance',icon:'?'},
+ {name:'Crimson Ave',type:'property',color:'red',price:220,rent:18},
+ {name:'Scarlet Lane',type:'property',color:'red',price:240,rent:20},
+ {name:'Railway East',type:'rail',icon:'🚂',price:200,rent:25},
+ {name:'Yellowstone',type:'property',color:'yellow',price:260,rent:22},
+ {name:'Grand Boulevard',type:'property',color:'yellow',price:260,rent:22},
+ {name:'Water Works',type:'utility',icon:'💧',price:150,rent:10},
+ {name:'Sunbeam Street',type:'property',color:'yellow',price:280,rent:24},
+ {name:'Go to Jail',type:'corner',icon:'👮'},
+ {name:'Green Park',type:'property',color:'green',price:300,rent:26},
+ {name:'Emerald Way',type:'property',color:'green',price:300,rent:26},
+ {name:'Community Chest',type:'chest',icon:'▦'},
+ {name:'Forest Road',type:'property',color:'green',price:320,rent:28},
+ {name:'Railway South',type:'rail',icon:'🚂',price:200,rent:25},
+ {name:'Chance',type:'chance',icon:'?'},
+ {name:'Royal Avenue',type:'property',color:'blue',price:350,rent:35},
+ {name:'Luxury Tax',type:'tax',icon:'◆',price:100},
+ {name:'Grand Palace',type:'property',color:'blue',price:400,rent:50}
+];
+const names=['Red','Blue','Green','Yellow'];
+let players=names.map((n,i)=>({name:n,money:1500,pos:0,jailed:false,jailTurns:0,owned:[],houses:{}})); let turn=0,rolled=false,gameOver=false;
+const boardEl=document.getElementById('board'),modal=document.getElementById('modal'),modalBox=document.getElementById('modalBox'),logEl=document.getElementById('log');
+function posClass(i){if(i==0)return'bottom corner-go';if(i<10)return'bottom';if(i==10)return'left';if(i<20)return'left';if(i==20)return'top';if(i<30)return'top';if(i==30)return'right';if(i<40)return'right';return'bottom'}
+function posStyle(i){if(i<=10)return {gridRow:11,gridColumn:11-i};if(i<=20)return {gridColumn:1,gridRow:11-(i-10)};if(i<=30)return {gridRow:1,gridColumn:i-19};if(i<=40)return {gridColumn:11,gridRow:i-29};}
+function buildBoard(){board.forEach((s,i)=>{let el=document.createElement('div');el.className='square '+(i%10===0?'corner':'')+' '+posClass(i);Object.assign(el.style,posStyle(i));if(s.color)el.innerHTML=`<div class="color" style="background:${colors[s.color]}"></div>`;el.innerHTML+=`<div class="icon">${s.icon||''}</div><div class="name">${s.name}</div>`+((s.price&&s.type!='tax')?`<div>$${s.price}</div>`:'');el.id='sq'+i;boardEl.appendChild(el)})}
+function drawDice(d1,d2){for(let n=1;n<=2;n++){let el=document.getElementById('dice'+n),val=n==1?d1:d2;el.innerHTML='';let map={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};for(let k=1;k<=9;k++){let p=document.createElement('i');p.className='pip';if(!map[val].includes(k))p.style.opacity=0;el.appendChild(p)}}}
+function update(){players.forEach((p,i)=>{let el=document.getElementById('piece'+i);if(el)el.remove();let sq=document.getElementById('sq'+p.pos);let pe=document.createElement('div');pe.id='piece'+i;pe.className='piece p'+i;pe.style.left=(7+(i%2)*18+Math.floor(p.pos/10)*0)+'px';pe.style.top=(7+Math.floor(i/2)*18)+'px';sq.appendChild(pe)});let pi=document.getElementById('players');pi.innerHTML=players.map((p,i)=>`<div class="player-row ${i===turn?'active':''}"><span class="dot" style="background:${['#df4a43','#3f73b8','#45a467','#edb93f'][i]}"></span><span>${p.name}</span><span class="money">$${p.money}</span></div>`).join('');document.getElementById('turnName').textContent=players[turn].name+"'s Turn";document.getElementById('rollBtn').disabled=rolled||gameOver}
+function addLog(t){let d=document.createElement('div');d.textContent=t;logEl.prepend(d)}
+function roll(){if(rolled||gameOver)return;let p=players[turn],d1=1+Math.floor(Math.random()*6),d2=1+Math.floor(Math.random()*6);document.getElementById('dice1').classList.add('rolling');document.getElementById('dice2').classList.add('rolling');setTimeout(()=>{document.getElementById('dice1').classList.remove('rolling');document.getElementById('dice2').classList.remove('rolling');drawDice(d1,d2);rolled=true;if(p.jailed){if(d1===d2){p.jailed=false;p.jailTurns=0;addLog(p.name+' rolled doubles and left jail')}else{p.jailTurns++;p.money-=50;if(p.jailTurns>=3){p.jailed=false;p.money-=50;addLog(p.name+' paid $50 and left jail')}else{addLog(p.name+' remains in jail');endTurn();return}}}p.pos=(p.pos+d1+d2)%40;if(p.pos<((p.pos-d1-d2+40)%40))p.money+=200;if(p.pos===30){p.pos=10;p.jailed=true;p.jailTurns=0;addLog(p.name+' went to jail');endTurn();return}land(p);update()},350)}
+function land(p){let s=board[p.pos];if(s.type==='go')p.money+=200;if(s.type==='tax'){p.money-=s.price;addLog(p.name+' paid $'+s.price+' tax')}else if(s.type==='property'||s.type==='rail'||s.type==='utility'){if(s.owner==null)offerBuy(p,s);else if(s.owner!==turn){let rent=s.rent||25;if(s.type==='utility')rent=25;if(s.type==='rail'){rent=25*[board.filter(x=>x.type==='rail'&&x.owner===s.owner)].length}p.money-=rent;players[s.owner].money+=rent;addLog(p.name+' paid $'+rent+' rent to '+players[s.owner].name);if(p.money<0)bankrupt(p)}}else if(s.type==='chance')chance(p);else if(s.type==='chest')chest(p);update()}
+function offerBuy(p,s){modalBox.innerHTML=`<h2>Buy ${s.name}?</h2><p>Price: <b>$${s.price}</b><br>Your cash: <b>$${p.money}</b></p><div class="modal-actions"><button class="buy" id="buyYes">BUY PROPERTY</button><button class="pass" id="buyNo">PASS</button></div>`;modal.classList.add('show');document.getElementById('buyYes').onclick=()=>{if(p.money>=s.price){p.money-=s.price;s.owner=turn;p.owned.push(board.indexOf(s));addLog(p.name+' bought '+s.name);markOwner(s)}else addLog(p.name+' cannot afford '+s.name);modal.classList.remove('show');update()};document.getElementById('buyNo').onclick=()=>{modal.classList.remove('show');addLog(p.name+' passed on '+s.name)} }
+function markOwner(s){let el=document.getElementById('sq'+board.indexOf(s));let m=document.createElement('span');m.className='owner-mark';m.style.background=['#df4a43','#3f73b8','#45a467','#edb93f'][turn];el.appendChild(m)}
+const chanceCards=[p=>[p.money+=50,addLog(p.name+' found $50')],p=>[p.pos=0,p.money+=200,addLog(p.name+' advanced to GO')],p=>[p.money-=75,addLog(p.name+' paid $75')]];const chestCards=[p=>[p.money+=100,addLog(p.name+' collected $100')],p=>[p.money-=50,addLog(p.name+' paid $50')],p=>[p.pos=10,p.jailed=true,addLog(p.name+' was sent to jail')]];
+function chance(p){chanceCards[Math.floor(Math.random()*chanceCards.length)](p);update()}function chest(p){chestCards[Math.floor(Math.random()*chestCards.length)](p);update()}
+function bankrupt(p){addLog(p.name+' is bankrupt');p.bankrupt=true;board.forEach(s=>{if(s.owner===turn)s.owner=null});p.owned=[];let active=players.filter(x=>!x.bankrupt);if(active.length===1){gameOver=true;modalBox.innerHTML=`<h2>${active[0].name} wins!</h2><p>The city belongs to you.</p><div class="modal-actions"><button class="buy" onclick="location.reload()">PLAY AGAIN</button></div>`;modal.classList.add('show')}}
+function endTurn(){if(gameOver)return;setTimeout(()=>{turn=(turn+1)%4;while(players[turn].bankrupt)turn=(turn+1)%4;rolled=false;update()},500)}
+function manage(){let p=players[turn];let props=p.owned.map(i=>board[i]).filter(s=>s.type==='property'||s.type==='rail'||s.type==='utility');if(!props.length){modalBox.innerHTML='<h2>No properties</h2><p>Buy property to manage it here.</p><div class="modal-actions"><button class="pass" onclick="document.getElementById(\'modal\').classList.remove(\'show\')">CLOSE</button></div>';modal.classList.add('show');return}modalBox.innerHTML=`<h2>${p.name}'s Properties</h2><div class="buy-grid">${props.map(s=>`<button class="prop-btn" data-i="${board.indexOf(s)}">${s.name}<br><b>$${s.price}</b><br>${p.houses[board.indexOf(s)]||0} houses</button>`).join('')}</div><div class="modal-actions"><button class="pass" onclick="document.getElementById(\'modal\').classList.remove(\'show\')">CLOSE</button></div>`;modal.classList.add('show');document.querySelectorAll('.prop-btn').forEach(b=>b.onclick=()=>buyHouse(+b.dataset.i))}
+function buyHouse(i){let p=players[turn],s=board[i];if(s.type!=='property'||p.money<100)return;let n=(p.houses[i]||0);if(n>=4){addLog(p.name+' reached the house limit');return}p.money-=100;p.houses[i]=n+1;s.rent+=5;let el=document.getElementById('sq'+i);let h=document.createElement('span');h.className='house-badge';h.style.left=(2+n*7)+'px';el.appendChild(h);addLog(p.name+' built a house on '+s.name);modal.classList.remove('show');update()}
+document.getElementById('rollBtn').onclick=roll;document.getElementById('manageBtn').onclick=manage;document.getElementById('modal').onclick=e=>{if(e.target===modal&&rolled)modal.classList.remove('show')};
+buildBoard();drawDice(1,1);update();addLog('Game started — Red goes first');
+</script></body></html>
